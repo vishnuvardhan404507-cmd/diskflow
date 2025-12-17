@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solutions & Documentation | DiskFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #1a1f36;
+            scroll-behavior: smooth;
+        }
+        
+        .prose-section {
+            border-bottom: 1px solid #f0f2f5;
+            padding-bottom: 3rem;
+            margin-bottom: 3rem;
+        }
+        
+        .algo-card {
+            border-left: 4px solid #6366f1;
+            padding-left: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .step-pill {
+            background: #f6f9fc;
+            border: 1px solid #e6ebf1;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="/" class="text-xl font-extrabold text-indigo-600 tracking-tight">DiskFlow.</a>
+            <div class="space-x-8 text-sm font-semibold text-slate-500">
+                <a href="/" class="hover:text-indigo-600">Simulator</a>
+                <a href="/developers" class="hover:text-indigo-600">Developers</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-6 py-16 grid lg:grid-cols-4 gap-12">
+
+        <aside class="hidden lg:block">
+            <div class="sticky top-28 space-y-4">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">On this page</p>
+                <nav class="flex flex-col space-y-3 text-sm font-medium text-slate-600">
+                    <a href="#what-is" class="hover:text-indigo-600">1. What is Disk Scheduling?</a>
+                    <a href="#simulator" class="hover:text-indigo-600">2. Why use a Simulator?</a>
+                    <a href="#terms" class="hover:text-indigo-600">3. Basic Terms</a>
+                    <a href="#algorithms" class="hover:text-indigo-600">4. Algorithms Guide</a>
+                    <a href="#comparison" class="hover:text-indigo-600">5. Comparison Summary</a>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="lg:col-span-3">
+
+            <header class="mb-12">
+                <h1 class="text-5xl font-extrabold tracking-tight text-slate-900 mb-6">Algorithm Solutions & Guide</h1>
+                <p class="text-xl text-slate-500 leading-relaxed">A comprehensive overview of disk management strategies and simulation logic.</p>
+            </header>
+
+            <section id="what-is" class="prose-section">
+                <h2 class="text-2xl font-bold mb-4">1. What is Disk Scheduling?</h2>
+                <p class="text-slate-600 mb-4 leading-relaxed">In an operating system, multiple processes request access to the disk simultaneously. Since moving the mechanical read/write head takes time, scheduling is required to manage these requests efficiently.</p>
+                <div class="grid md:grid-cols-3 gap-4 mt-6">
+                    <div class="p-4 bg-indigo-50 rounded-xl text-indigo-700 text-sm font-semibold">Reduce Head Movement</div>
+                    <div class="p-4 bg-purple-50 rounded-xl text-purple-700 text-sm font-semibold">Minimize Seek Time</div>
+                    <div class="p-4 bg-blue-50 rounded-xl text-blue-700 text-sm font-semibold">Improve Throughput</div>
+                </div>
+            </section>
+
+            <section id="simulator" class="prose-section">
+                <h2 class="text-2xl font-bold mb-4">2. What is a Disk Scheduling Simulator?</h2>
+                <p class="text-slate-600 mb-6">Our simulator provides a visual interface to analyze how different algorithms process a request queue.</p>
+                <div class="space-y-3">
+                    <div class="step-pill flex items-center gap-4">
+                        <span class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm font-bold text-indigo-600">1</span>
+                        <span class="text-slate-700">Accepts track sequences and initial head positions.</span>
+                    </div>
+                    <div class="step-pill flex items-center gap-4">
+                        <span class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm font-bold text-indigo-600">2</span>
+                        <span class="text-slate-700">Calculates total seek time and service order.</span>
+                    </div>
+                    <div class="step-pill flex items-center gap-4">
+                        <span class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm font-bold text-indigo-600">3</span>
+                        <span class="text-slate-700">Generates real-time line graphs of head movement.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="terms" class="prose-section">
+                <h2 class="text-2xl font-bold mb-6">3. Basic Terms</h2>
+                <div class="grid sm:grid-cols-2 gap-6">
+                    <div class="p-6 border border-slate-100 rounded-2xl shadow-sm">
+                        <h4 class="font-bold text-slate-900 mb-2">Disk Track</h4>
+                        <p class="text-sm text-slate-500">Circular paths on a disk where data is stored, typically numbered 0 to N.</p>
+                    </div>
+                    <div class="p-6 border border-slate-100 rounded-2xl shadow-sm">
+                        <h4 class="font-bold text-slate-900 mb-2">Seek Time</h4>
+                        <p class="text-sm text-slate-500">The most critical factor; time taken for the head to reach the desired track.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="algorithms" class="prose-section">
+                <h2 class="text-2xl font-bold mb-8">4. Disk Scheduling Algorithms</h2>
+
+                <div class="algo-card mb-12">
+                    <h3 class="text-xl font-bold text-indigo-600 mb-2">FCFS (First Come First Serve)</h3>
+                    <p class="text-slate-600 text-sm mb-4 leading-relaxed">Simple and fair. Requests are handled exactly in the order they arrive. No starvation, but seek time is usually high.</p>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded text-xs font-bold uppercase">Complexity: Low</span>
+                </div>
+
+                <div class="algo-card mb-12" style="border-color: #10b981;">
+                    <h3 class="text-xl font-bold text-green-600 mb-2">SSTF (Shortest Seek Time First)</h3>
+                    <p class="text-slate-600 text-sm mb-4 leading-relaxed">Selects the request closest to the current head position. High performance but can cause starvation for far-away tracks.</p>
+                    <span class="px-3 py-1 bg-green-50 text-green-600 rounded text-xs font-bold uppercase">Best Seek Time</span>
+                </div>
+
+                <div class="algo-card mb-12" style="border-color: #f59e0b;">
+                    <h3 class="text-xl font-bold text-amber-600 mb-2">SCAN (Elevator)</h3>
+                    <p class="text-slate-600 text-sm mb-4 leading-relaxed">The head moves end-to-end, servicing requests along the way and reversing direction at the edges.</p>
+                </div>
+
+
+            </section>
+
+            <section id="comparison" class="pb-20">
+                <h2 class="text-2xl font-bold mb-8">5. Comparison Summary</h2>
+                <div class="overflow-hidden border border-slate-200 rounded-2xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Algorithm</th>
+                                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Seek Time</th>
+                                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Starvation</th>
+                                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Performance</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            <tr>
+                                <td class="p-4 font-semibold">FCFS</td>
+                                <td class="p-4 text-slate-500">High</td>
+                                <td class="p-4 text-slate-500">No</td>
+                                <td class="p-4 text-slate-500">Poor</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-semibold">SSTF</td>
+                                <td class="p-4 text-slate-500">Low</td>
+                                <td class="p-4 text-slate-500">Yes</td>
+                                <td class="p-4 text-slate-500">Good</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-semibold text-indigo-600">C-SCAN</td>
+                                <td class="p-4 text-slate-500">Medium</td>
+                                <td class="p-4 text-slate-500">No</td>
+                                <td class="p-4 font-bold text-indigo-600">Best Fairness</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <footer class="bg-slate-50 py-12 border-t border-slate-200 text-center">
+        <p class="text-sm text-slate-400">Developed by M Ayyappa Reddy, S Sarath Naga Durga Sai, P Vishnuvardhan Reddy</p>
+    </footer>
+
+</body>
+
+</html>

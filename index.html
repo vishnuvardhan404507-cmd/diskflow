@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>DiskFlow | Modern Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f6f9fc;
+        }
+        
+        .stripe-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+        }
+    </style>
+</head>
+
+<body class="antialiased text-slate-800">
+
+    <nav class="max-w-7xl mx-auto px-6 py-8 flex justify-between items-center">
+        <div class="text-2xl font-extrabold tracking-tight text-indigo-600">DiskFlow.</div>
+
+        <div class="hidden md:flex space-x-8 text-sm font-semibold text-slate-500">
+            <a href="/" class="hover:text-indigo-600 transition">Simulator</a>
+            <a href="/solutions" class="hover:text-indigo-600 transition">Solutions</a>
+            <a href="/developers" class="hover:text-indigo-600 transition">Developers</a>
+        </div>
+
+        <button class="bg-indigo-600 text-white px-5 py-2 rounded-full text-sm font-bold shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition">Get Started</button>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-6 py-12">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+                <h1 class="text-5xl font-extrabold leading-tight mb-6">Visualizing Disk <span class="text-indigo-600">Scheduling.</span></h1>
+                <p class="text-lg text-slate-500 mb-8">An enterprise-grade simulator for FCFS, SSTF, SCAN, and C-SCAN algorithms with real-time seek-time analytics.</p>
+
+                <div class="glass-card p-8 rounded-3xl shadow-xl space-y-6">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Algorithm Strategy</label>
+                        <select id="algo" class="w-full bg-slate-50 border-none rounded-xl p-4 ring-1 ring-slate-200 focus:ring-2 focus:ring-indigo-500 transition outline-none">
+                            <option value="FCFS">First Come First Serve (FCFS)</option>
+                            <option value="SSTF">Shortest Seek Time First (SSTF)</option>
+                            <option value="SCAN">Elevator (SCAN)</option>
+                            <option value="CSCAN">Circular SCAN (C-SCAN)</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Head Start</label>
+                            <input type="number" id="head" value="50" class="w-full bg-slate-50 border-none rounded-xl p-4 ring-1 ring-slate-200 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Track Queue</label>
+                            <input type="text" id="tracks" value="82, 170, 43, 140, 24" class="w-full bg-slate-50 border-none rounded-xl p-4 ring-1 ring-slate-200 outline-none">
+                        </div>
+                    </div>
+                    <button onclick="simulate()" class="w-full stripe-gradient text-white py-4 rounded-xl font-bold text-lg shadow-xl hover:opacity-90 transition">Run Simulation</button>
+                </div>
+            </div>
+
+            <div id="graphContainer" class="glass-card rounded-3xl p-8 shadow-2xl h-[500px] flex flex-col opacity-50 transition-opacity duration-500">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Seek Time</p>
+                        <h2 id="seekResult" class="text-4xl font-black text-indigo-600">0</h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">Active</span>
+                    </div>
+                </div>
+                <div class="flex-grow">
+                    <canvas id="diskChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let chart;
+        async function simulate() {
+            const payload = {
+                algo: document.getElementById('algo').value,
+                head: document.getElementById('head').value,
+                tracks: document.getElementById('tracks').value
+            };
+
+            const res = await fetch('/simulate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            document.getElementById('graphContainer').classList.remove('opacity-50');
+            document.getElementById('seekResult').innerText = data.distance;
+
+            const ctx = document.getElementById('diskChart').getContext('2d');
+            if (chart) chart.destroy();
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.sequence.map((_, i) => `Step ${i}`),
+                    datasets: [{
+                        label: 'Head Movement',
+                        data: data.sequence,
+                        borderColor: '#6366f1',
+                        borderWidth: 4,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#6366f1',
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        tension: 0.3,
+                        fill: false
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            min: 0,
+                            max: 200,
+                            grid: {
+                                color: '#f1f5f9'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Cylinder Number'
+                            }
+                        },
+                        y: {
+                            reverse: true,
+                            grid: {
+                                display: false
+                            },
+                            title: {
+                                display: true,
+                                text: 'Time Sequence'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+
+    <footer class="mt-20 py-10 border-t border-slate-200">
+        <div class="max-w-5xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center text-slate-400 text-sm">
+            <div class="mb-4 md:mb-0">
+                © 2025 DiskFlow Simulator. All rights reserved.
+            </div>
+            <div class="text-center md:text-right">
+                <p class="font-semibold text-slate-500 uppercase tracking-widest text-[10px] mb-1">Developed By</p>
+                <p class="text-slate-600 font-medium">
+                    M Ayyappa Reddy · S Sarath Naga Durga Sai · P Vishnuvardhan Reddy
+                </p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>
